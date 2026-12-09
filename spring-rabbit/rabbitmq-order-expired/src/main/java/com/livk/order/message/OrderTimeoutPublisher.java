@@ -65,7 +65,7 @@ public class OrderTimeoutPublisher {
 			switch (context.status()) {
 				case ACCEPTED -> published.complete(true);
 				case REJECTED -> {
-					log.error("订单 {} 的取消消息被 Broker 拒绝，原因 {}", payload.orderId(), context.failureCause());
+					log.error("订单 {} 的取消消息被 Broker 拒绝，原因 {}", payload.orderId(), context.failureCause().getMessage());
 					published.completeExceptionally(
 							new IllegalStateException("order timeout message was rejected: " + context.failureCause()));
 				}
