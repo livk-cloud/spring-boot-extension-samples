@@ -1,3 +1,6 @@
+server:
+  port: 9981
+
 spring:
   amqp:
     rabbitmq:
@@ -5,3 +8,10 @@ spring:
       username: admin
       password: admin
       port: 5672
+
+order:
+  pay-timeout: 30m
+
+logging:
+  level:
+    com.livk.order: info

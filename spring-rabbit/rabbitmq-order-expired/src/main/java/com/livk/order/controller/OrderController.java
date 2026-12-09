@@ -16,44 +16,43 @@
 
 package com.livk.order.controller;
 
-import com.livk.order.config.RabbitConfig;
+import com.livk.order.domain.CreateOrderCommand;
+import com.livk.order.domain.OrderView;
+import com.livk.order.service.OrderService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbitmq.client.RabbitAmqpTemplate;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author livk
  */
-@Slf4j
 @RestController
-@RequestMapping("/order")
+@RequestMapping("orders")
 @RequiredArgsConstructor
 public class OrderController {
 
-	private final RabbitAmqpTemplate rabbitAmqpTemplate;
+	private final OrderService orderService;
 
-	/**
-	 * 模拟提交订单
-	 * @return java.lang.Object
-	 * @author nxq
-	 */
-	@GetMapping
-	public HttpEntity<Map<String, String>> submit() {
-		var orderId = UUID.randomUUID().toString();
-		log.info("submit order {}", orderId);
-		this.rabbitAmqpTemplate.convertAndSend(RabbitConfig.orderExchange, RabbitConfig.routingKeyOrder, orderId)
-			.orTimeout(10, TimeUnit.SECONDS)
-			.join();
-		return ResponseEntity.ok(Map.of("orderId", orderId));
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	public OrderView create(@RequestBody CreateOrderCommand command) {
+		return this.orderService.createOrder(command);
+	}
+
+	@GetMapping("{id}")
+	public OrderView get(@PathVariable Long id) {
+		return this.orderService.get(id);
+	}
+
+	@PostMapping("{id}/pay")
+	public OrderView pay(@PathVariable Long id) {
+		return this.orderService.pay(id);
 	}
 
 }
